@@ -20,7 +20,7 @@ using Microsoft.Xna.Framework.Input.Touch;
 
 namespace Microsoft.Xna.Framework
 {
-	internal static class FNAPlatform
+	public static class FNAPlatform
 	{
 		#region Static Constructor
 
@@ -395,6 +395,84 @@ namespace Microsoft.Xna.Framework
 
 		public delegate void RunPlatformMainLoopFunc(Game game);
 		public static readonly RunPlatformMainLoopFunc RunPlatformMainLoop;
+
+		public static void SetClipboardText(string text)
+		{
+			SDL2.SDL.SDL_SetClipboardText(text ?? string.Empty);
+		}
+
+		public static string GetClipboardText()
+		{
+			return SDL2.SDL.SDL_GetClipboardText();
+		}
+
+		public static bool HasClipboardText()
+		{
+			return SDL2.SDL.SDL_HasClipboardText() == SDL2.SDL.SDL_bool.SDL_TRUE;
+		}
+
+		public static void OpenURL(string url)
+		{
+			SDL2.SDL.SDL_OpenURL(url);
+		}
+
+		public static void SetWindowBordered(IntPtr window, bool bordered)
+		{
+			SDL2.SDL.SDL_SetWindowBordered(
+				window,
+				bordered ? SDL2.SDL.SDL_bool.SDL_TRUE : SDL2.SDL.SDL_bool.SDL_FALSE
+			);
+		}
+
+		public static void SetWindowPosition(IntPtr window, int x, int y)
+		{
+			SDL2.SDL.SDL_SetWindowPosition(window, x, y);
+		}
+
+		public static void GetWindowPosition(IntPtr window, out int x, out int y)
+		{
+			SDL2.SDL.SDL_GetWindowPosition(window, out x, out y);
+		}
+
+		public static void SetWindowSize(IntPtr window, int width, int height)
+		{
+			SDL2.SDL.SDL_SetWindowSize(window, width, height);
+		}
+
+		public static void RaiseWindow(IntPtr window)
+		{
+			SDL2.SDL.SDL_RaiseWindow(window);
+		}
+
+		public static void MaximizeWindow(IntPtr window)
+		{
+			SDL2.SDL.SDL_MaximizeWindow(window);
+		}
+
+		public static void RestoreWindow(IntPtr window)
+		{
+			SDL2.SDL.SDL_RestoreWindow(window);
+		}
+
+		public static void SetWindowInputFocus(IntPtr window)
+		{
+			SDL2.SDL.SDL_SetWindowInputFocus(window);
+		}
+
+		public static ulong GetWindowFlags(IntPtr window)
+		{
+			return SDL2.SDL.SDL_GetWindowFlags(window);
+		}
+
+		public static string GameControllerNameForIndex(int index)
+		{
+			return SDL2.SDL.SDL_GameControllerNameForIndex(index);
+		}
+
+		public static SDL2.SDL.SDL_GameControllerType GameControllerTypeForIndex(int index)
+		{
+			return SDL2.SDL.SDL_GameControllerTypeForIndex(index);
+		}
 
 		#endregion
 	}

@@ -14,7 +14,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace DuckGame
 {
@@ -637,17 +636,17 @@ namespace DuckGame
         public static void windowtoggle()
         {
             windowed = !windowed;
-            SDL.SDL_SetWindowBordered(MonoMain.instance.Window.Handle, windowed ? SDL.SDL_bool.SDL_TRUE : SDL.SDL_bool.SDL_FALSE);
+            FNAPlatform.SetWindowBordered(MonoMain.instance.Window.Handle, windowed);
             DevConsole.Log("Windowed Mode is " + windowed.ToString());
         }
-        public static bool windowed = true;// SDL.SDL_SetWindowPosition(Resolution._window, 0, 0);
+        public static bool windowed = true;
 
 
         [Marker.DevConsoleCommand(Name = "windowpos",
             To = ImplementTo.DuckHack)]
         public static void windowtoggle(int x, int y)
         {
-            SDL.SDL_SetWindowPosition(MonoMain.instance.Window.Handle, x, y);
+            FNAPlatform.SetWindowPosition(MonoMain.instance.Window.Handle, x, y);
             DevConsole.Log("Set Window Pos is " + x.ToString() + " " + y.ToString());
         }
         [Marker.DevConsoleCommand(Name = "tilescreen")]
@@ -690,13 +689,12 @@ namespace DuckGame
             {
                 for (int y = 0; y < height; y += boxHeight)
                 {
-                    Process.Start(Application.ExecutablePath, Program.commandLine + "-nomusic -lanjoiner +screentile " + x.ToString() + " " + y.ToString() + " " + boxWidth.ToString() + " " + boxHeight.ToString());
+                    Process.Start(Assembly.GetEntryAssembly().Location, Program.commandLine + "-nomusic -lanjoiner +screentile " + x.ToString() + " " + y.ToString() + " " + boxWidth.ToString() + " " + boxHeight.ToString());
                 }
             }
-            //Process.Start(Application.ExecutablePath, Program.commandLine + " +screentile 0 0");
-            //Process.Start(Application.ExecutablePath, Program.commandLine + " +screentile 321 0"); //+screentile 0 0
+            //Process.Start(Assembly.GetEntryAssembly().Location, Program.commandLine + " +screentile 0 0");
+            //Process.Start(Assembly.GetEntryAssembly().Location, Program.commandLine + " +screentile 321 0"); //+screentile 0 0
             DevConsole.Log("Tiling with DGs" + GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width.ToString() + " " + GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height.ToString());
-           // Application.Exit();
          //   Program.main.KillEverything();
           //  Program.main.Exit();
         }
@@ -706,7 +704,6 @@ namespace DuckGame
         {
             DuckNetwork.CheckVersion(null);
         }
-        // SDL.SDL_SetWindowBordered(Resolution._window, true ? SDL.SDL_bool.SDL_FALSE : SDL.SDL_bool.SDL_TRUE); 
         [Marker.DevConsoleCommand(Name = "rlevel",
             To = ImplementTo.DuckHack)]
         public static void randomnesstest2()
@@ -730,7 +727,7 @@ namespace DuckGame
         [Marker.DevConsoleCommand(Name = "testdg")]
         public static void starttestdg()
         {
-            Process.Start(Application.ExecutablePath, Program.commandLine + " -lanjoiner");
+            Process.Start(Assembly.GetEntryAssembly().Location, Program.commandLine + " -lanjoiner");
             DevConsole.Log("Starting Lan Test bud");
         }
         //RandomSkySay();

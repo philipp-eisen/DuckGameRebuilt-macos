@@ -6,10 +6,10 @@ using System.IO;
 using System.Linq;
 using System.Drawing;
 using System.Threading;
-using System.Windows.Forms;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using System.Text;
+using Microsoft.Xna.Framework;
 
 namespace DuckGame
 {
@@ -905,7 +905,7 @@ namespace DuckGame
                     _ => $"steam://joinlobby/312530/{Steam.lobby.id}/{Steam.user.id}  https://dgr-join.github.io/?lobby={Steam.lobby.id}&user={Steam.user.id}"
                 };
 
-                SDL.SDL_SetClipboardText(inviteLink);
+                FNAPlatform.SetClipboardText(inviteLink);
                 HUD.AddPlayerChangeDisplay("@CLIPCOPY@Invite Link Copied!");
             });
             thread.SetApartmentState(ApartmentState.STA);
@@ -2055,7 +2055,13 @@ namespace DuckGame
             {
                 if (Network.isServer)
                 {
-                    Network.activeNetwork.core.lobby.SetLobbyData("midgame", DGRSettings.MidGameJoining?"true":"false");
+                    //TODO improve this bandaid fix for lan lobbies
+                    //if(Network.lanMode)
+                    //    return;
+                    if (Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null)
+                    {
+                        Network.activeNetwork.core.lobby.SetLobbyData("midgame", DGRSettings.MidGameJoining ? "true" : "false");
+                    }
 
                     localProfile.netData.Set<bool>("midgameJoining", DGRSettings.MidGameJoining);
                     if (DGRSettings.MidGameJoining != prevMG)
@@ -2092,7 +2098,7 @@ namespace DuckGame
                             }
 
                             inGame = false;
-                            if (Network.activeNetwork != null && Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null)
+                            if (Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null)
                             {
                                 Network.activeNetwork.core.lobby.joinable = true;
                                 // Network.activeNetwork.core.lobby.type = SteamLobbyType.Private;
@@ -2112,7 +2118,7 @@ namespace DuckGame
                         else
                         {
                             inGame = true;
-                            if (Network.activeNetwork != null && Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null)
+                            if (Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null)
                             {
                                 Network.activeNetwork.core.lobby.joinable = false;
                                 Network.activeNetwork.core.lobby.SetLobbyData("started", "true");
@@ -2120,7 +2126,7 @@ namespace DuckGame
                             }
                         }
                     }
-                    else if (DGRSettings.MidGameJoining && Network.activeNetwork != null && Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null && Network.activeNetwork.core.lobby.GetLobbyData("name").StartsWith("|PINK|[MIDGAME]")) Network.activeNetwork.core.lobby.SetLobbyData("name", Steam.user.name + "'s Lobby");
+                    else if (DGRSettings.MidGameJoining  && Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null && Network.activeNetwork.core.lobby.GetLobbyData("name").StartsWith("|PINK|[MIDGAME]")) Network.activeNetwork.core.lobby.SetLobbyData("name", Steam.user.name + "'s Lobby");
                     prevMG = DGRSettings.MidGameJoining;
                 }
                 else
@@ -2208,7 +2214,7 @@ namespace DuckGame
                     if (Network.isServer && DGRSettings.MidGameJoining)
                     {
                         inGame = true;
-                        if (Network.activeNetwork != null && Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null)
+                        if (Network.activeNetwork.core != null && Network.activeNetwork.core.lobby != null)
                         {
                             Network.activeNetwork.core.lobby.joinable = false;
                             Network.activeNetwork.core.lobby.SetLobbyData("started", "true");
@@ -2376,8 +2382,8 @@ namespace DuckGame
                     if (_core.enteringText)
                     {
                         Input._imeAllowed = true;
-                        if (Keyboard.control && Keyboard.Pressed(Keys.V) && SDL.SDL_HasClipboardText() == SDL.SDL_bool.SDL_TRUE)
-                            Keyboard.KeyString += SDL.SDL_GetClipboardText();
+                        if (Keyboard.control && Keyboard.Pressed(Keys.V) && FNAPlatform.HasClipboardText())
+                            Keyboard.KeyString += FNAPlatform.GetClipboardText();
                         if (Keyboard.KeyString.Length > 90)
                             Keyboard.KeyString = Keyboard.KeyString.Substring(0, 90);
                         Keyboard.KeyString = Keyboard.KeyString.Replace("\n", "");

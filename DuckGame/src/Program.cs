@@ -34,7 +34,7 @@ namespace DuckGame
 #else
         public const bool IS_DEV_BUILD = false;
 #endif
-
+        public static bool IS_SDL2 = false;
         // this should be formatted like X.X.X where each X is a number
         public const string CURRENT_VERSION_ID = "1.4.7";
 
@@ -281,6 +281,34 @@ namespace DuckGame
             }
         }
 
+        public static string GetExecutablePath()
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(Application.ExecutablePath))
+                    return Application.ExecutablePath;
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                Assembly entryAssembly = Assembly.GetEntryAssembly();
+                if (entryAssembly != null && !string.IsNullOrEmpty(entryAssembly.Location))
+                    return entryAssembly.Location;
+            }
+            catch
+            {
+            }
+
+            if (!string.IsNullOrEmpty(FilePath))
+                return FilePath;
+            if (gameAssembly != null && !string.IsNullOrEmpty(gameAssembly.Location))
+                return gameAssembly.Location;
+            return string.Empty;
+        }
+
         public static Assembly Resolve(object sender, ResolveEventArgs args)
         {
             if (!enteredMain)
@@ -313,7 +341,7 @@ namespace DuckGame
                     if (args.Name.Contains("Microsoft.Xna.Framework"))
                         str += "(You may need to install the XNA redistributables!)\n";
                     AppendDuckLog(str);
-                    Process.Start("CrashWindow.exe", "-modResponsible 0 -modDisabled 0 -exceptionString \"" + str.Replace("\n", "|NEWLINE|").Replace("\r", "|NEWLINE2|") + "\" -source Duck Game -commandLine \"\" -executable \"" + Application.ExecutablePath + "\"");
+                    Process.Start("CrashWindow.exe", "-modResponsible 0 -modDisabled 0 -exceptionString \"" + str.Replace("\n", "|NEWLINE|").Replace("\r", "|NEWLINE2|") + "\" -source Duck Game -commandLine \"\" -executable \"" + GetExecutablePath() + "\"");
                 }
             }
             return null;
@@ -502,7 +530,7 @@ namespace DuckGame
                         }
                         for (int i = 0; i < amount; i++)
                         {
-                            Process.Start(Application.ExecutablePath, commandLine.Replace("-testserver", " -lanjoiner"));
+                            Process.Start(GetExecutablePath(), commandLine.Replace("-testserver", " -lanjoiner"));
                         }
                         testServer = true;
                         break;
@@ -510,7 +538,7 @@ namespace DuckGame
                         testServer = true;
                         break;
                     case "-testserverclient":
-                        Process.Start(Application.ExecutablePath, commandLine.Replace("-testserverclient", " -testserver2"));
+                        Process.Start(GetExecutablePath(), commandLine.Replace("-testserverclient", " -testserver2"));
                         Network.lanMode = true;
                         IsLanTestUser = true;
                         break;
@@ -758,8 +786,7 @@ namespace DuckGame
             }
             catch (Exception) { }
         label_109:
-            DeviceChangeNotifier.Start();
-            DevConsole.Log("Starting Duck Game (" + DG.platform + ")...");
+                        DevConsole.Log("Starting Duck Game (" + DG.platform + ")...");
             if (DGRSettings.ControllerCount > 4)
             {
                 string controllerstring = DGRSettings.ControllerCount.ToString();
@@ -771,6 +798,8 @@ namespace DuckGame
             if (string.IsNullOrEmpty(environmentVariable) || !int.TryParse(environmentVariable, out MonoMain.MaximumGamepadCount) || MonoMain.MaximumGamepadCount < 0)
                 MonoMain.MaximumGamepadCount = Enum.GetNames(typeof(PlayerIndex)).Length;
 
+            IS_SDL2 = true;
+            SDL2.SDL.SDL_SetHint(SDL2.SDL.SDL_HINT_APP_NAME, "Duck Game");
             main = new Main();
             if (Debugger.IsAttached)
             {
@@ -851,7 +880,7 @@ namespace DuckGame
             {
                 string pLogMessage = WindowsPlatformStartup.ProcessErrorLine(e.Exception.ToString(), e.Exception);
                 AppendDuckLog(pLogMessage);
-                Process.Start("CrashWindow.exe", "-modResponsible 0 -modDisabled 0 -modName none -source " + e.Exception.Source + " -commandLine \"none\" -executable \"" + Application.ExecutablePath + "\" " + WindowsPlatformStartup.GetCrashWindowString(ex, null, pLogMessage));
+                Process.Start("CrashWindow.exe", "-modResponsible 0 -modDisabled 0 -modName none -source " + e.Exception.Source + " -commandLine \"none\" -executable \"" + GetExecutablePath() + "\" " + WindowsPlatformStartup.GetCrashWindowString(ex, null, pLogMessage));
             }
         }
         public static string ProcessExceptionString(Exception e)
@@ -1119,10 +1148,10 @@ namespace DuckGame
                     {
                         if (pModConfig != null)
                             Process.Start("CrashWindow.exe", "-modResponsible " + (flag1 ? "1" : "0") + " -modDisabled " + (!gameLoadedSuccessfully || Options.Data.disableModOnCrash ? (flag2 ? "1" : "0") : "2")
-                                + " -modName " + str2 + " -source " + exception.Source + " -commandLine \"" + commandLine + "\" -executable \"" + Application.ExecutablePath + "\" " + DG.GetCrashWindowString(pException, pModConfig, str1));
+                                + " -modName " + str2 + " -source " + exception.Source + " -commandLine \"" + commandLine + "\" -executable \"" + GetExecutablePath() + "\" " + DG.GetCrashWindowString(pException, pModConfig, str1));
                         else
                             Process.Start("CrashWindow.exe", "-modResponsible " + (flag1 ? "1" : "0") + " -modDisabled " + (!gameLoadedSuccessfully || Options.Data.disableModOnCrash ? (flag2 ? "1" : "0") : "2")
-                                + " -modName " + str2 + " -source " + exception.Source + " -commandLine \"" + commandLine + "\" -executable \"" + Application.ExecutablePath + "\" " + DG.GetCrashWindowString(pException, pAssembly, str1));
+                                + " -modName " + str2 + " -source " + exception.Source + " -commandLine \"" + commandLine + "\" -executable \"" + GetExecutablePath() + "\" " + DG.GetCrashWindowString(pException, pAssembly, str1));
                     }
                     catch (Exception ex)
                     {
