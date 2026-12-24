@@ -46,7 +46,7 @@ public class WorkshopItem : IDisposable {
     public SteamResult result { get; private set; }
     public SteamResult downloadResult { get; private set; }
 
-    public unsafe WorkshopItemState stateFlags => (WorkshopItemState) SteamUGC.GetItemState(_id);
+    public unsafe WorkshopItemState stateFlags => Steam.IsInitialized() ? (WorkshopItemState) SteamUGC.GetItemState(_id) : WorkshopItemState.None;
 
     public bool needsLegal { get; private set; }
     public unsafe string path {
