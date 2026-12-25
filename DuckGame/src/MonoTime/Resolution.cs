@@ -142,7 +142,7 @@ namespace DuckGame
                     NetworkDebugger.instance.RefreshRectSizes();
                 if (Layer.Game != null && Layer.Game.camera != null)
                     Layer.Game.camera.DoUpdate();
-                if (Program.isLinux)
+                if (Program.isLinux || Program.IsLinuxD)
                     _takeFocus = 10;
                 _pendingResolution = null;
                 Graphics._screenViewport = new Viewport?();
