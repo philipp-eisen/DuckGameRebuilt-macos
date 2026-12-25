@@ -1127,7 +1127,7 @@ namespace DuckGame
                         {
                             string key1 = SmallTypeName(type.AssemblyQualifiedName);
                             _typesByNameUnprocessed[key1] = type;
-                            if (Program.isLinux && !key1.Contains("\""))
+                            if ((Program.isLinux || Program.IsLinuxD) && !key1.Contains("\""))
                             {
                                 string key2 = key1.Insert(key1.IndexOf(", ") + 2, "\"") + "\"";
                                 _typesByNameUnprocessed[key2] = type;
@@ -1144,7 +1144,7 @@ namespace DuckGame
                                 key1 = str2 + ", " + str1;
                             }
                             _typesByName[key1] = type;
-                            if (Program.isLinux && !key1.Contains("\""))
+                            if ((Program.isLinux || Program.IsLinuxD) && !key1.Contains("\""))
                             {
                                 string key3 = key1.Insert(key1.IndexOf(", ") + 2, "\"") + "\"";
                                 _typesByName[key3] = type;
